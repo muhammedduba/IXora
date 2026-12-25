@@ -1,0 +1,19 @@
+name: ixora_mock_server
+description: Stand-in for the Ixora .NET server — same /api requests and the same /readsHub SignalR feed, with simulated Jungfrau and Lemna data.
+publish_to: 'none'
+version: 1.0.0
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  shelf: ^1.4.3
+  shelf_router: ^1.1.5
+  shelf_web_socket: ^3.0.0
+  shelf_static: ^1.1.3
+  web_socket_channel: ^3.0.3
+  stream_channel: ^2.1.4
+
+dev_dependencies:
+  test: ^1.26.0
+  http: ^1.5.0

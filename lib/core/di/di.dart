@@ -1,86 +1,24 @@
 import 'package:get_it/get_it.dart';
-import 'package:ixora_garphs_hexabitz_mk/features/dashboard/viewmodel/dashboard_viewmodel.dart';
-import 'package:ixora_garphs_hexabitz_mk/features/lemnas/viewmodel/lemna_viewmodel.dart';
-import 'package:ixora_garphs_hexabitz_mk/features/readings/viewmodel/readings_viewmodel.dart';
 
-import '../../features/analysis/viewmodel/analysis_viewmodel.dart';
-import '../../features/settings/viewmodel/srttings_viewmodel.dart';
+import '../api/api_client.dart';
+import '../api/ixora_api.dart';
+import '../live/firmware_watch.dart';
+import '../live/live_feed.dart';
+import '../live/signalr_feed.dart';
+import '../session/session.dart';
+import '../session/storage.dart';
 
-final instance = GetIt.instance;
+final sl = GetIt.instance;
 
-Future<void> initAppModule() async {
-  // app module, it is a module where we put all generic dependencies
-
-  //shared prefs instance
-  // final sharedPrefs = await SharedPreferences.getInstance();
-
-  //instance.registerSingleton(instance);
-  //better
-  //instance.registerLazySingleton<SharedPreferences>(() => sharedPrefs);
-
-  //app prefs instance
-  //instance.registerLazySingleton<AppPreferences>(() => AppPreferences(instance<SharedPreferences>()));  >>> Same
-  //instance.registerLazySingleton<AppPreferences>(() => AppPreferences(instance()));
-
-  // network info
-  //instance.registerLazySingleton<NetworkInfo>(() => NetworkInfoImp(InternetConnectionChecker()));
-
-  //dio factory
-  //instance.registerLazySingleton<DioFactory>(() => DioFactory(instance()));
-
-  //Dio dio = await instance<DioFactory>().getDio();
-  //app service client
-  //instance.registerLazySingleton<AppServiceClient>(() => AppServiceClient(dio));
-
-  //remote data source
-  // instance.registerLazySingleton<RemoteDataSource>(() => RemoteDataSourceImp(instance<AppServiceClient>()));
-
-  //local data source
-  //instance.registerLazySingleton<LocalDataSource>(() => LocalDataSourceImp());
-
-  //repository
-  //instance.registerLazySingleton<Repository>(() => RepositoryImpl(instance(), instance(), instance()));
-}
-
-initDashboard() async {
-/*  if (!GetIt.I.isRegistered<DashBoardViewModelTem>()) {
-    instance.registerLazySingleton<DashBoardViewModelTem>(
-        () => DashBoardViewModelTem());
-  }*/
-  if (GetIt.I.isRegistered<DashBoardViewModelTem>()) {
-    await instance.unregister<DashBoardViewModelTem>();
-  }
-  instance.registerLazySingleton<DashBoardViewModelTem>(
-      () => DashBoardViewModelTem());
-}
-
-initLemna() async {
-  if (GetIt.I.isRegistered<LemnaViewModelTem>()) {
-    await instance.unregister<LemnaViewModelTem>();
-  }
-  instance.registerLazySingleton<LemnaViewModelTem>(() => LemnaViewModelTem());
-}
-
-initAnalysis() async {
-  if (GetIt.I.isRegistered<AnalysisViewModelTem>()) {
-    await instance.unregister<AnalysisViewModelTem>();
-  }
-  instance.registerLazySingleton<AnalysisViewModelTem>(
-      () => AnalysisViewModelTem());
-}
-
-initReadings() async {
-  if (GetIt.I.isRegistered<ReadingsViewModelTem>()) {
-    await instance.unregister<ReadingsViewModelTem>();
-    //await instance.unregister<ReadingsViewModelTem>();
-  }
-  instance.registerLazySingleton<ReadingsViewModelTem>(() => ReadingsViewModelTem());
-}
-
-initSettings() async {
-  if (GetIt.I.isRegistered<SettingsViewModel>()) {
-    await instance.unregister<SettingsViewModel>();
-    //await instance.unregister<ReadingsViewModelTem>();
-  }
-  instance.registerLazySingleton<SettingsViewModel>(() => SettingsViewModel());
+/// Registers app-wide services. Tests pass their own [feed] / [client].
+Future<void> setupServices({LiveFeed? feed, ApiClient? client, Storage? storage}) async {
+  await sl.reset();
+  final session = Session(storage ?? Storage());
+  final api = (client ?? ApiClient())..session ??= session;
+  sl
+    ..registerSingleton<Session>(session)
+    ..registerSingleton<ApiClient>(api)
+    ..registerSingleton<IxoraApi>(IxoraApi(sl<ApiClient>()))
+    ..registerSingleton<LiveHub>(LiveHub(feed ?? SignalRFeed()))
+    ..registerSingleton<FirmwareWatch>(FirmwareWatch(sl<IxoraApi>()));
 }
